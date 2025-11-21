@@ -8,4 +8,6 @@ import java.util.List;
 public interface ICategoriaService {
     CategoriaResponseDto crear(CategoriaRequestDto categoriaRequestDto);
     List<CategoriaResponseDto> listar ();
+    CategoriaResponseDto actualizar(Long id, CategoriaRequestDto categoriaRequestDto);
+    void eliminar(Long id);
 }

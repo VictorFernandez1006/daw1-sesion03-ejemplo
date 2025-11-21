@@ -8,4 +8,6 @@ public interface ICategoriaRepository {
     Categoria crear (Categoria categoria);
     List<Categoria> listar();
     Categoria findById(Long id);
+    Categoria actualizar(Categoria categoria);
+    void eliminar(Long id);
 }

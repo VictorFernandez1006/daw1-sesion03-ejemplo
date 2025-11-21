@@ -33,9 +33,7 @@ public class CategoriaServiceImpl implements ICategoriaService {
             return categoriaMapper.toDto(categoriaSaved);
 
         } catch (RuntimeException e) {
-            if (entityManager.getTransaction().isActive()) {
-                entityManager.getTransaction().rollback();
-            }
+            rollbackIfActive();
             throw e;
         }
     }
@@ -46,5 +44,51 @@ public class CategoriaServiceImpl implements ICategoriaService {
                 .stream()
                 .map(categoriaMapper::toDto)
                 .toList();
+    }
+
+    @Override
+    public CategoriaResponseDto actualizar(Long id, CategoriaRequestDto categoriaRequestDto) {
+        try {
+            entityManager.getTransaction().begin();
+
+            Categoria existente = categoryRepository.findById(id);
+            if (existente == null) {
+                throw new IllegalArgumentException("La categoría con id " + id + " no existe");
+            }
+
+            existente.setNombre(categoriaRequestDto.nombre());
+
+            Categoria actualizada = categoryRepository.actualizar(existente);
+
+            entityManager.getTransaction().commit();
+            return categoriaMapper.toDto(actualizada);
+        } catch (RuntimeException e) {
+            rollbackIfActive();
+            throw e;
+        }
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        try {
+            entityManager.getTransaction().begin();
+
+            Categoria existente = categoryRepository.findById(id);
+            if (existente == null) {
+                throw new IllegalArgumentException("La categoría con id " + id + " no existe");
+            }
+
+            categoryRepository.eliminar(id);
+
+            entityManager.getTransaction().commit();
+        } catch (RuntimeException e) {
+            rollbackIfActive();
+            throw e;
+        }
+    }
+    private void rollbackIfActive() {
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
     }
 }

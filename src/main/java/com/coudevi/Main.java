@@ -76,6 +76,10 @@ public class Main {
                     case 3 -> registrarProducto();
                     case 4 -> listarProductos();
                     case 5 -> listarProductosPorCategoria();
+                    case 6 -> actualizarCategoria();
+                    case 7 -> eliminarCategoria();
+                    case 8 -> actualizarProducto();
+                    case 9 -> eliminarProducto();
                     case 0 -> {
                         System.out.println("Saliendo del sistema...");
                         continuar = false;
@@ -145,6 +149,10 @@ public class Main {
         System.out.println("3. Registrar productos");
         System.out.println("4. Listar productos");
         System.out.println("5. Listar productos por categoría");
+        System.out.println("6. Actualizar categoría");
+        System.out.println("7. Eliminar categoría");
+        System.out.println("8. Actualizar producto");
+        System.out.println("9. Eliminar producto");
         System.out.println("0. Salir");
         System.out.println("------------------------------------");
     }
@@ -273,4 +281,56 @@ public class Main {
 
         System.out.println("-------------------------------");
     }
+    private void actualizarCategoria() {
+        System.out.println("== Actualizar categoría ==");
+
+        long id = leerLong("Ingresa el id de la categoría a actualizar: ");
+
+        String nuevoNombre = leerTexto("Nuevo nombre de la categoría: ");
+
+        CategoriaRequestDto request = new CategoriaRequestDto(nuevoNombre);
+
+        CategoriaResponseDto response = categoriaService.actualizar(id, request);
+
+        System.out.println("Categoría actualizada:");
+        System.out.println("  Id    : " + response.id());
+        System.out.println("  Nombre: " + response.nombre());
+    }
+    private void eliminarCategoria() {
+        System.out.println("== Eliminar categoría ==");
+        long id = leerLong("Ingresa el id de la categoría a eliminar: ");
+        categoriaService.eliminar(id);
+        System.out.println("La categoría con id " + id + " ha sido eliminada correctamente.");
+    }
+    private void actualizarProducto() {
+        System.out.println("== Actualizar producto ==");
+
+        long id = leerLong("Ingresa el id del producto a actualizar: ");
+
+        String nuevoNombre = leerTexto("Nuevo nombre del producto: ");
+        double nuevoPrecio = leerDouble("Nuevo precio del producto: ");
+        long nuevaCategoriaId = leerLong("Nuevo id de la categoría: ");
+
+        ProductoRequestDto request = new ProductoRequestDto(
+                nuevoNombre,
+                nuevoPrecio,
+                nuevaCategoriaId
+        );
+
+        ProductoResponseDto response = productoService.actualizar(id, request);
+
+        System.out.println("Producto actualizado:");
+        System.out.println("  Id              : " + response.id());
+        System.out.println("  Nombre          : " + response.nombre());
+        System.out.println("  Precio          : " + response.precio());
+        System.out.println("  Id Categoría    : " + response.idCategoria());
+        System.out.println("  Nombre Categoría: " + response.nombreCategoria());
+    }
+    private void eliminarProducto() {
+        System.out.println("== Eliminar producto ==");
+        long id = leerLong("Ingresa el id del producto a eliminar: ");
+        productoService.eliminar(id);
+        System.out.println("El producto con id " + id + " ha sido eliminado correctamente.");
+    }
+
 }

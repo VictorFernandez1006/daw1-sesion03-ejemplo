@@ -64,4 +64,66 @@ public class ProductoServiceImpl implements IProductoService {
                 .map(productoMapper::toDto)
                 .toList();
     }
+
+    @Override
+    public ProductoResponseDto actualizar(Long id, ProductoRequestDto productoRequestDto) {
+        try {
+            entityManager.getTransaction().begin();
+
+            Producto existente = productoRepository.listar().stream()
+                    .filter(p -> p.getId().equals(id))
+                    .findFirst()
+                    .orElse(null);
+
+            if (existente == null) {
+                throw new IllegalArgumentException("El producto con id " + id + " no existe");
+            }
+
+            Categoria categoria = categoriaRepository.findById(productoRequestDto.idCategoria());
+            if (categoria == null) {
+                throw new IllegalArgumentException(
+                        "La categoría con id " + productoRequestDto.idCategoria() + " no existe");
+            }
+
+            existente.setNombre(productoRequestDto.nombre());
+            existente.setPrecio(productoRequestDto.precio());
+            existente.setCategoria(categoria);
+
+            Producto actualizado = productoRepository.actualizar(existente);
+
+            entityManager.getTransaction().commit();
+            return productoMapper.toDto(actualizado);
+        } catch (RuntimeException e) {
+            rollbackIfActive();
+            throw e;
+        }
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        try {
+            entityManager.getTransaction().begin();
+            Producto existente = productoRepository.listar().stream()
+                    .filter(p -> p.getId().equals(id))
+                    .findFirst()
+                    .orElse(null);
+
+            if (existente == null) {
+                throw new IllegalArgumentException("El producto con id " + id + " no existe");
+            }
+
+            productoRepository.eliminar(id);
+
+            entityManager.getTransaction().commit();
+        } catch (RuntimeException e) {
+            rollbackIfActive();
+            throw e;
+        }
+    }
+
+    private void rollbackIfActive() {
+        if (entityManager.getTransaction().isActive()) {
+            entityManager.getTransaction().rollback();
+        }
+    }
 }

@@ -32,4 +32,17 @@ public class ProductoRepositoryImpl implements IProductoRepository {
                 .setParameter("id", idCategoria)
                 .getResultList();
     }
+
+    @Override
+    public Producto actualizar(Producto producto) {
+        return entityManager.merge(producto);
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        Producto producto = entityManager.find(Producto.class, id);
+        if (producto != null) {
+            entityManager.remove(producto);
+        }
+    }
 }

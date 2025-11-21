@@ -29,4 +29,17 @@ public class CategoriaRepositoryImpl implements ICategoriaRepository {
     public Categoria findById(Long id) {
         return entityManager.find(Categoria.class, id);
     }
+
+    @Override
+    public Categoria actualizar(Categoria categoria) {
+        return entityManager.merge(categoria);
+    }
+
+    @Override
+    public void eliminar(Long id) {
+        Categoria categoria = entityManager.find(Categoria.class, id);
+        if (categoria != null) {
+            entityManager.remove(categoria);
+        }
+    }
 }
